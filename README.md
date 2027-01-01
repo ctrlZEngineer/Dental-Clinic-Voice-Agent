@@ -1,84 +1,75 @@
-# 📋 Meeting Minutes — AI Voice Agent for Dental Clinic
+# Dental Clinic Voice Agent
 
-This directory contains the documented minutes and requirements/design validation records from meetings held with the client (**Mr. Muhammad Huzaifa**, CEO, Cortex Digital Systems Pvt Ltd) for the **AI Voice Agent for Dental Clinic** project.
+## About the Project
+Many small dental clinics still book appointments over the phone. The receptionist can talk to only one person at a time, and patients often forget their appointments.
 
----
+Our project is a voice agent for a dental clinic. The patient talks to it in English or Urdu on a web page, like a voice message. There is no phone call, the patient does not dial any number. It can book, change and cancel appointments. It also keeps the status of each appointment, makes reminder lists for the staff, and passes emergency calls to the receptionist.
 
-## 💡 Project Core Idea
-The goal of this project is to build a bilingual (**English & Urdu**, including code-switching) browser-based AI Voice Agent for a dental clinic. Acting as a virtual receptionist, the agent allows patients to book, reschedule, cancel, and check appointments, inquire about clinic services/timings, and escalate medical emergencies to human staff. The system also includes a role-based web dashboard for clinic staff (Admin, Receptionist, Doctor) to manage schedules, reminders, and callback alerts without storing sensitive medical history.
+The agent can detect English or Urdu by itself, and the patient can also change the language with a button. It understands mixed Urdu-English speech too. Before a call transcript is saved, the agent asks for the patient's permission (audio files are not stored).
 
----
+The clinic has three roles: Admin, Receptionist and Doctor. The doctor has a separate read-only schedule view. The length of an appointment depends on the service (default 30 minutes), and the doctor's leave and holidays are blocked automatically. If the selected doctor is not free, the agent offers the next available doctor. Self-service rescheduling and cancellation are allowed up to 2 hours before the appointment.
 
-## 📂 Summary of Meeting Documents
+For an emergency, like chest pain, difficulty in breathing, severe bleeding, unconsciousness or stroke symptoms, the agent creates a high-priority callback alert (10-minute clinic-hours SLA) and tells the patient to call emergency services.
 
-### 1. [`Meeting 1.docx`](./Meeting%201.docx) — Initial Client Requirements
-- **Focus:** Baseline Functional & Non-Functional Requirements (Demo-focused).
-- **Key Highlights:**
-  - **Voice & Intents:** Browser voice call support in English and Urdu; handles booking, rescheduling, cancellation, appointment lookup, FAQs, and human handoff.
-  - **Scheduling & Status:** Slot availability checks, double-booking prevention, and appointment lifecycle tracking (`Booked`, `Arrived`, `Completed`, `Cancelled`, `No-show`).
-  - **Reminders & Alerts:** 24-hour pre-appointment reminders, 6-month checkup recalls, and callback alerts for emergencies or repeated misunderstandings.
-  - **Tech & Security Constraints:** HTTPS deployment (Render/Railway), `.env` secret management, `bcrypt` password hashing, and strict privacy (no medical history stored).
+This project is being developed at **Namal University, Mianwali** and covers two courses:
+- **Software Engineering (CSC-331)**
+- **Database Systems**
 
----
-
-### 2. [`Meeting 2.docx`](./Meeting%202.docx) — Business Rules & Workflow Elicitation
-- **Meeting Date:** 29 October 2026
-- **Focus:** Detailed Business Logic, Staff Roles, and Bilingual Speech Handling.
-- **Key Highlights:**
-  - **Booking & Cancellation Rules:** Default 30-minute slots (adjustable per treatment); bookings allowed up to 30 days in advance; cancellations/reschedules permitted up to 2 hours prior; max 2 active future appointments per patient.
-  - **Automation & Policies:** Auto-marking `No-show` 30 minutes past appointment time; automatic blocking of doctor leaves and clinic holidays.
-  - **Emergency & Escalation:** Immediate escalation for critical symptoms (chest pain, breathing difficulty, severe bleeding, stroke signs) with a 10-minute target callback window.
-  - **Roles & Language:** Defined workflows for **Admin**, **Receptionist**, and **Doctor**. Added support for Urdu-English **code-switching** and mandatory verbal recording consent at call start (saving text transcripts only).
+**Requirement Provider:** Mr. Muhammad Huzaifa, CEO, Cortex Digital Systems Pvt Ltd  
+**Live Interactive Prototype:** https://smile-dental-clinic.hatchable.site/
 
 ---
 
-### 3. [`Meeting 3.docx`](./Meeting%203.docx) — SRS Validation & Prototype Scope Sign-Off
-- **Meeting Date:** 13 November 2026
-- **Focus:** Actor Validation, MoSCoW Prioritization, Performance Targets, and Prototype Boundaries.
-- **Key Highlights:**
-  - **Validated Actors:** Patient, AI Voice Agent, Receptionist, Admin, and Doctor.
-  - **MoSCoW Prioritization:**
-    - *MUST (Prototype Core):* Booking (zero double-booking), patient registration, doctor availability, emergency escalation, staff login dashboard, and bilingual voice support.
-    - *SHOULD (Enhancements):* Automated reminders/recalls, full callback workflow, doctor schedule view, and call analytics.
-  - **Performance & Accuracy SLAs:** Voice response latency under **2s (English)** and **3s (Urdu via Uplift AI bridge)**; API responses under **500ms**; handling **3+ concurrent calls**; ≥ 80% test call accuracy for the prototype.
-  - **Signed-Off Scope:** In-browser WebRTC calls (via Vapi Web SDK) are **In Scope**. PSTN/SIP phone trunks, outbound SMS/WhatsApp, and legacy third-party integrations are **Out of Scope** for Milestone 2, Stage 1.
+## Tools We Use
+
+### Planned Target Stack (SRS V1.0)
+- **Website:** React, Vite, Tailwind CSS
+- **Voice:** Vapi, Deepgram Nova-2, ElevenLabs, Uplift AI
+- **AI model:** GPT-4o-mini
+- **Server:** Python, FastAPI, SQLAlchemy, APScheduler
+- **Database:** PostgreSQL (11 normalized tables)
+- **Testing:** pytest, Postman
+- **Hosting:** Render or Railway, Vercel
+
+### Live Prototype Stack (`source/` on Hatchable)
+- **Frontend:** Single-page HTML/CSS/JS (`public/index.html`)
+- **Voice & AI:** Google Gemini (`api/stt.js`, `api/tts.js`)
+- **Backend:** Hatchable serverless endpoints (`api/rpc.js`, `lib/core.js`)
+- **Database:** Hatchable managed database
+- **Hosting:** Hatchable
 
 ---
 
-### 4. [`Meeting 4.docx`](./Meeting%204.docx) — Paper-Based Prototype Review
-- **Meeting Date:** 15 December 2026
-- **Focus:** First Milestone 3 design validation session reviewing paper-based prototypes derived from SRS Version 1.0.
-- **Key Highlights:**
-  - **Patient-Facing Interfaces:** Voice Call Page (EN/UR selection, text-only recording consent, live status indicators) and Self-Service Booking & Callback (dentist/First Available picker, service/duration selector, phone lookup, red-flag emergency guidance, callback form).
-  - **Staff & Role-Based Interfaces:** Unified Staff Login, prioritized Receptionist Dashboard (today's appointments, 10-min SLA callback alerts, due reminders), Admin Configuration Panel, and Read-Only Doctor Schedule View.
-  - **Key Decisions:** Remove the `"Preferred lang"` dropdown from the `"Book your appointment"` form on Screen 3; remaining screens approved; recording consent remains mandatory pre-call; Stage 1 reminders remain manual in-system follow-up (`BR-10`, `FR-30`).
+## Team
+| Name | Roll No | Email |
+| --- | :---: | --- |
+| Adeel Ahmad Subhani | NUM-BSCS-2025-02 | bscs25f02@namal.edu.pk |
+| Hania Nawab | NUM-BSCS-2025-17 | bscs25f17@namal.edu.pk |
+| Muhammad Rehan | NUM-BSCS-2025-39 | bscs25f39@namal.edu.pk |
+| Raheela Aziz | NUM-BSCS-2025-47 | bscs25f47@namal.edu.pk |
 
 ---
 
-### 5. [`Meeting 5.docx`](./Meeting%205.docx) — Updated Prototype Approval
-- **Meeting Date:** 16 December 2026
-- **Focus:** Follow-up Milestone 3 design validation verifying Meeting 4 revisions and clarifying automatic EN/UR detection.
-- **Key Highlights:**
-  - **AI Voice Panel (Screen 3):** Replaced separate `"Call in English"` and `"Urdu Call"` buttons with a unified **`"Start Call (Auto EN/UR)"`** button featuring explicit auto-detection and code-switching labels.
-  - **Booking Form (Screen 3):** `"Preferred lang"` dropdown removed; clean `3×2` layout retained without Email (`BR-16`).
-  - **Staff Portal (Sheet 2):** Approved unchanged (`10/6/2` tab split for Admin, Receptionist, and Read-Only Doctor).
-  - **Interactive Prototype Scope Note (Hatchable):** Demonstrates clickable patient portal, simulated voice receptionist (browser speech APIs), and role-based staff portal with sample data. Live Vapi/Deepgram/ElevenLabs/Uplift/GPT-4o-mini integrations, PostgreSQL persistence, full security hardening, automated background jobs, and formal NFR verification remain reserved for full implementation.
+## Repository Structure
+- **`Software Engineering/`** — CSC-331 deliverables:
+  - **Milestone 1** — Project proposal
+  - **Milestone 2** — Software Requirements Specification (SRS V1.0) and use case diagram
+  - **Milestone 3** — Design Report PDF, 12 UML & DFD diagram PDFs, and paper-based prototypes (Patient & Staff Portals)
+  - **Meeting Minutes** — Meeting notes containing client's requirements, meeting duration, and Milestone 3 approval notes
+  - **Requirement Provider Document (`Dental_Voice_Agent_Requirements.pdf`)** — Initial system requirements, architecture, DFD, ERD, and prototype build plan provided by the Requirement Provider
+- **`source/`** — Live Hatchable prototype source code (`api/`, `lib/`, `public/`, `scripts/`, `hatchable.toml`) and deployment guide
+- **`Database Systems/`** — *(Upcoming)* Database design, schema, ERD, and SQL implementation files
 
 ---
 
-### 6. [`Meeting 6.docx`](./Meeting%206.docx) — Final Design & Interactive Prototype Review (Milestone 3 Sign-Off)
-- **Meeting Date:** 25 December 2026
-- **Focus:** Final Milestone 3 validation and sign-off prior to the 28 December 2026 submission deadline.
-- **Key Highlights:**
-  - **Interactive Prototype (Hatchable):** Approved live clickable prototype covering patient and staff flows ([smile-dental-clinic.hatchable.site](https://smile-dental-clinic.hatchable.site/#top)).
-  - **Behavioral Diagrams:** Use Case Diagram, DFDs (Levels 0–2), Sequence Diagrams, and Activity Diagrams reviewed and approved.
-  - **Structural Diagrams:** OOP Class Diagram (distinct from ERD) and Component Diagram reviewed and approved.
-  - **Outcome:** Formal Milestone 3 approval granted by **Mr. Muhammad Huzaifa** (CEO, Cortex Digital Systems Pvt Ltd), clearing the team to submit Milestone 3.
+## Running / Deploying the Prototype (`source/`)
+> This code runs on the **Hatchable** platform and will not run as a plain Node.js server.
 
----
-
-## 🛠️ Quick Reference: System Boundaries
-- **Languages:** English, Urdu, and Mixed (Code-Switched)
-- **Privacy Standard:** Stores only Name, Phone Number, Preferred Language, and Appointment Metadata (Zero EHR/Medical History).
-- **Architecture:** WebRTC Browser Client → Vapi SDK / Uplift AI Bridge → FastAPI Backend & RBAC Dashboard.
-- **Live Interactive Prototype (Milestone 3):** [https://smile-dental-clinic.hatchable.site/#top](https://smile-dental-clinic.hatchable.site/#top)
+1. Create a new **Hatchable** project and upload the files from `source/` keeping the same folder paths.
+2. Add `GEMINI_API_KEY` in the project environment settings (never commit API keys to GitHub).
+3. Deploy the project, then open the live site once so the database tables are created automatically.
+4. Run locally to generate SQL for the first admin account, then run the printed SQL in your Hatchable database:
+   ```bash
+   node scripts/make-admin.mjs "your-password"
+   ```
+5. Sign in as `admin` on the Staff Portal to create receptionist or doctor accounts.
